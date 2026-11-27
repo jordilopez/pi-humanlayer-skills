@@ -48,6 +48,6 @@ The package intentionally keeps upstream-shaped skill content separate from Pi-s
 
 ## Upstream synchronization
 
-The port is synchronized with `humanlayer/skills` by a scheduled GitHub Actions workflow. The workflow reads [`UPSTREAM.json`](./UPSTREAM.json), refreshes the selected skill trees at a pinned upstream commit, runs `npm run validate`, and opens a pull request for review. It never pushes upstream content directly to the default branch.
+The port is synchronized with `humanlayer/skills` by a scheduled GitHub Actions workflow that runs weekly on Mondays at 08:23 UTC. It reads [`UPSTREAM.json`](./UPSTREAM.json), refreshes only the selected skill trees at a pinned upstream commit, runs `npm run validate`, and opens a pull request for review. It pushes only the automation branch, never the default branch.
 
-Synchronization can also be started manually from GitHub Actions. Failed syncs leave the package unchanged and report the validation failure in the workflow logs. Dependabot remains useful for npm dependencies, but upstream skill content is updated by this dedicated sync workflow.
+Maintainers can also start the workflow manually from **Actions → Sync HumanLayer skills → Run workflow**. Optionally provide an exact 40-character upstream commit SHA; if omitted, the workflow uses the current upstream `main` commit. Failed syncs or validation leave the default branch untouched and report errors in workflow logs. The workflow requires `contents: write` and `pull-requests: write` permissions to push its branch and create a PR. Review each PR before merging. Dependabot remains useful for npm dependencies, but upstream skill content is updated by this dedicated workflow.

@@ -55,12 +55,12 @@ Add a deterministic, reviewable synchronization process that refreshes the selec
 
 ### Checkpoint: Automated synchronization
 
-- [ ] Sync workflow is reviewable, least-privilege, and PR-only.
-- [ ] Local validation passes without GitHub credentials.
+- [x] Sync workflow is reviewable, least-privilege, and PR-only.
+- [x] Local validation passes without GitHub credentials.
 
 ### Phase 3: Delivery documentation
 
-- [ ] Task 5: Document sync operations and release policy.
+- [x] Task 5: Document sync operations and release policy.
   - **Description:** Document schedule, manual dispatch, dry-run behavior, failure handling, PR review expectations, and the distinction from Dependabot.
   - **Acceptance criteria:** Maintainers can run or troubleshoot syncs from the docs; no documentation promises direct automatic updates.
   - **Verification:** Documentation contract test and full validation.
@@ -70,8 +70,8 @@ Add a deterministic, reviewable synchronization process that refreshes the selec
 
 ### Checkpoint: Complete
 
-- [ ] All synchronization acceptance criteria in `SPEC.md` are satisfied.
-- [ ] `npm run validate` passes.
+- [x] All synchronization acceptance criteria in `SPEC.md` are satisfied.
+- [x] `npm run validate` passes.
 - [ ] No uncommitted implementation changes remain.
 
 ## Risks and mitigations

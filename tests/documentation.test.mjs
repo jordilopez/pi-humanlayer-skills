@@ -10,4 +10,9 @@ test('documents installation, invocation, provenance, and refresh', async () => 
   assert.match(readme, /UPSTREAM\.json/);
   assert.match(porting, /Refreshing the port/);
   assert.match(porting, /UPSTREAM\.json/);
+  assert.match(readme, /weekly/);
+  assert.match(readme, /manually from \*\*Actions/);
+  assert.match(readme, /pull request/i);
+  assert.match(porting, /contents: write/);
+  assert.match(porting, /pull-requests: write/);
 });

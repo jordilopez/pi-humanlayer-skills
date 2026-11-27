@@ -16,7 +16,7 @@ Claude Code slash commands and Pi skill invocation are not assumed to be identic
 
 ## Refreshing the port
 
-A scheduled GitHub Actions workflow keeps the copied skill trees synchronized with the upstream repository. It uses `UPSTREAM.json` as the source-of-truth pin and opens a pull request instead of modifying the default branch directly.
+A GitHub Actions workflow runs weekly on Mondays at 08:23 UTC and supports manual dispatch. It uses `UPSTREAM.json` as the source-of-truth pin and opens a pull request instead of modifying the default branch directly. The workflow has `contents: write` and `pull-requests: write` permissions: the first is used only to push the automation branch, and the second to create the PR. Review and merge are always human-controlled.
 
 The sync process should:
 
@@ -27,4 +27,12 @@ The sync process should:
 5. Update `UPSTREAM.json` with the new commit.
 6. Run `npm run validate` and open a PR only when validation succeeds.
 
-The workflow should support both a scheduled run and manual dispatch. A failed sync or validation must leave the default branch unchanged. Dependabot may update npm dependencies separately; it does not replace this content-sync workflow.
+The workflow accepts an optional exact upstream commit SHA during manual dispatch; when omitted, it resolves the current `main` commit. A failed sync or validation stops before the PR step and leaves the default branch unchanged. The sync process runs in a fresh workflow checkout, so failed attempts do not alter the maintainer's local tree. Dependabot may update npm dependencies separately; it does not replace this content-sync workflow.
+
+For local verification against an already checked-out upstream commit, run a plan-only preview:
+
+```bash
+node scripts/sync-upstream.mjs --upstream-root /path/to/humanlayer-skills --commit <40-character-commit>
+```
+
+Append `--apply` only when intentionally refreshing the checked-in skill tree. Always run `npm run validate` afterward.

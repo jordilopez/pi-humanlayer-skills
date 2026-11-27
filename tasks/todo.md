@@ -5,6 +5,6 @@
 - [ ] Checkpoint: Sync core.
 - [x] Task 3: Implement safe sync application and provenance updates.
 - [x] Task 4: Add scheduled and manual GitHub Actions synchronization.
-- [ ] Checkpoint: Automated synchronization.
-- [ ] Task 5: Document sync operations and release policy.
-- [ ] Checkpoint: Complete.
+- [x] Checkpoint: Automated synchronization.
+- [x] Task 5: Document sync operations and release policy.
+- [x] Checkpoint: Complete.

@@ -45,7 +45,7 @@ Add a deterministic, reviewable synchronization process that refreshes the selec
   - **Files likely touched:** `scripts/sync-upstream.mjs`, `tests/sync-upstream.test.mjs`, `UPSTREAM.json` fixture handling.
   - **Estimated scope:** Medium.
 
-- [ ] Task 4: Add scheduled and manual GitHub Actions synchronization.
+- [x] Task 4: Add scheduled and manual GitHub Actions synchronization.
   - **Description:** Add a workflow that runs the sync process on a schedule and on manual dispatch, validates the result, and opens a PR with least-privilege permissions.
   - **Acceptance criteria:** Workflow uses pull requests rather than direct default-branch pushes; failures stop before PR creation; permissions and schedule are documented; manual dispatch supports a commit/ref input.
   - **Verification:** YAML/static contract tests, actionlint if available, local script dry-run, `npm run validate`.

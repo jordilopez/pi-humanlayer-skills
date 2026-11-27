@@ -1,0 +1,81 @@
+name: Sync HumanLayer skills
+
+on:
+  schedule:
+    - cron: '23 8 * * 1'
+  workflow_dispatch:
+    inputs:
+      upstream_commit:
+        description: Optional upstream commit SHA (defaults to upstream main)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the port
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Resolve upstream commit
+        id: upstream
+        env:
+          INPUT_COMMIT: ${{ inputs.upstream_commit }}
+        run: |
+          if [ -n "$INPUT_COMMIT" ]; then
+            commit="$INPUT_COMMIT"
+          else
+            commit="$(git ls-remote https://github.com/humanlayer/skills.git refs/heads/main | cut -f1)"
+          fi
+          if ! [[ "$commit" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "Invalid or unavailable upstream commit: $commit" >&2
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Check out upstream source
+        env:
+          UPSTREAM_COMMIT: ${{ steps.upstream.outputs.commit }}
+        run: git clone --no-checkout https://github.com/humanlayer/skills.git "$RUNNER_TEMP/humanlayer-skills" && git -C "$RUNNER_TEMP/humanlayer-skills" checkout --detach "$UPSTREAM_COMMIT"
+
+      - name: Synchronize selected skills
+        env:
+          UPSTREAM_COMMIT: ${{ steps.upstream.outputs.commit }}
+        run: node scripts/sync-upstream.mjs --upstream-root "$RUNNER_TEMP/humanlayer-skills" --commit "$UPSTREAM_COMMIT" --apply
+
+      - name: Validate package
+        run: npm run validate
+
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_COMMIT: ${{ steps.upstream.outputs.commit }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if git diff --quiet; then
+            echo "No upstream changes to propose."
+            exit 0
+          fi
+          branch="automation/sync-humanlayer-${UPSTREAM_COMMIT:0:12}"
+          git switch -c "$branch"
+          git add UPSTREAM.json skills
+          git commit -m "chore: sync HumanLayer skills ${UPSTREAM_COMMIT:0:12}"
+          git push --force-with-lease origin "$branch"
+          if ! gh pr view "$branch" --json url >/dev/null 2>&1; then
+            gh pr create --base "$DEFAULT_BRANCH" --head "$branch" \
+              --title "chore: sync HumanLayer skills ${UPSTREAM_COMMIT:0:12}" \
+              --body "Automated upstream skill sync from humanlayer/skills at ${UPSTREAM_COMMIT}. Validation passed via npm run validate. Please review upstream changes and Pi compatibility before merging."
+          fi

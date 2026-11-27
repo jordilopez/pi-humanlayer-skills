@@ -1,5 +1,8 @@
 import { cp, mkdir, mkdtemp, readdir, readFile, lstat, rename, rm, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 import { validateUpstreamConfig } from './sync-config.mjs';
 
 const COMMIT_HASH = /^[a-f0-9]{40}$/;
@@ -114,4 +117,35 @@ export async function applySyncPlan({ plan, config, upstreamRoot, packageRoot, t
   } finally {
     await rm(temporaryRoot, { recursive: true, force: true });
   }
+}
+
+async function runCli(args) {
+  const options = new Map();
+  for (let index = 0; index < args.length; index += 1) {
+    const key = args[index];
+    if (key === '--apply') options.set('apply', true);
+    else if (key === '--upstream-root' || key === '--commit') {
+      const value = args[index + 1];
+      if (!value || value.startsWith('--')) throw new Error(`${key} requires a value`);
+      options.set(key, value);
+      index += 1;
+    } else throw new Error(`unknown option: ${key}`);
+  }
+  const packageRoot = process.cwd();
+  const upstreamRoot = options.get('--upstream-root');
+  const targetCommit = options.get('--commit');
+  if (!upstreamRoot || !targetCommit) throw new Error('usage: sync-upstream.mjs --upstream-root PATH --commit HASH [--apply]');
+  const actualCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: upstreamRoot, encoding: 'utf8' }).trim();
+  if (actualCommit !== targetCommit) throw new Error('upstream checkout HEAD does not match requested commit');
+  const config = JSON.parse(await readFile(path.join(packageRoot, 'UPSTREAM.json'), 'utf8'));
+  const plan = await createSyncPlan({ config, upstreamRoot, packageRoot });
+  process.stdout.write(`${plan.operations.length} planned operation(s).\n`);
+  if (options.get('apply')) await applySyncPlan({ plan, config, upstreamRoot, packageRoot, targetCommit });
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  runCli(process.argv.slice(2)).catch((error) => {
+    process.stderr.write(`${error.message}\n`);
+    process.exitCode = 1;
+  });
 }

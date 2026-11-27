@@ -1,7 +1,7 @@
 # Task Checklist
 
 - [x] Task 1: Define the sync manifest and protected paths.
-- [ ] Task 2: Implement sync planning and dry-run behavior.
+- [x] Task 2: Implement sync planning and dry-run behavior.
 - [ ] Checkpoint: Sync core.
 - [ ] Task 3: Implement safe sync application and provenance updates.
 - [ ] Task 4: Add scheduled and manual GitHub Actions synchronization.

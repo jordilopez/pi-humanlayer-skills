@@ -22,7 +22,7 @@ Add a deterministic, reviewable synchronization process that refreshes the selec
   - **Files likely touched:** `scripts/sync-config.mjs`, `tests/sync-config.test.mjs`.
   - **Estimated scope:** Small.
 
-- [ ] Task 2: Implement sync planning and dry-run behavior.
+- [x] Task 2: Implement sync planning and dry-run behavior.
   - **Description:** Build a local sync planner that compares a temporary upstream checkout with the current port and reports create/update/delete operations without applying them in dry-run mode.
   - **Acceptance criteria:** No-op upstream produces no changes; changed skill content is identified; changes outside allowed paths are rejected; dry-run performs no writes.
   - **Verification:** Fixture-based focused tests, full test suite, typecheck, lint.

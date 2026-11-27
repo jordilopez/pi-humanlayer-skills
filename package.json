@@ -16,6 +16,7 @@
     "scripts/validate-skills.mjs",
     "scripts/check-package.mjs",
     "scripts/sync-config.mjs",
+    "scripts/sync-upstream.mjs",
     "README.md",
     "PORTING.md",
     "UPSTREAM.json",

@@ -1,0 +1,38 @@
+{
+  "name": "pi-humanlayer-skills",
+  "version": "0.1.0",
+  "description": "Port of humanlayer/skills to Pi agent",
+  "keywords": [
+    "pi-package"
+  ],
+  "type": "module",
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "files": [
+    "skills/",
+    "scripts/validate-skills.mjs",
+    "scripts/check-package.mjs",
+    "README.md",
+    "PORTING.md",
+    "UPSTREAM.json",
+    "LICENSE",
+    "package.json"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "check": "npm test && npm run typecheck && npm run lint",
+    "validate": "npm run check && node scripts/validate-skills.mjs && node scripts/check-package.mjs"
+  },
+  "license": "MIT",
+  "author": "",
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "typescript": "^5.9.3"
+  }
+}

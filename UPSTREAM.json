@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/humanlayer/skills",
+  "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
+  "plugins": [
+    "rpi",
+    "show-me",
+    "visual-pr",
+    "improve-claude-md",
+    "narrow-react-prop-types",
+    "build-iterated-agentic-loop",
+    "design-control-loop"
+  ]
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createSyncPlan } from '../scripts/sync-upstream.mjs';
+import { applySyncPlan, createSyncPlan } from '../scripts/sync-upstream.mjs';
 
 async function fixture(t) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'humanlayer-sync-'));
@@ -25,6 +25,20 @@ test('reports a no-op when managed skill trees match', async (t) => {
   await writeFile(current, 'same');
   const plan = await createSyncPlan({ config, upstreamRoot, packageRoot });
   assert.deepEqual(plan.operations, []);
+});
+
+test('applies a sync idempotently and updates provenance after copying', async (t) => {
+  const { upstreamRoot, packageRoot } = await fixture(t);
+  const source = path.join(upstreamRoot, 'plugins/demo/skills/demo/SKILL.md');
+  await writeFile(source, 'refreshed');
+  await writeFile(path.join(packageRoot, 'UPSTREAM.json'), JSON.stringify(config));
+  const plan = await createSyncPlan({ config, upstreamRoot, packageRoot });
+  await applySyncPlan({ plan, config, upstreamRoot, packageRoot, targetCommit: 'b'.repeat(40) });
+  assert.equal(await readFile(path.join(packageRoot, 'skills/demo/SKILL.md'), 'utf8'), 'refreshed');
+  const provenance = JSON.parse(await readFile(path.join(packageRoot, 'UPSTREAM.json'), 'utf8'));
+  assert.equal(provenance.commit, 'b'.repeat(40));
+  const secondPlan = await createSyncPlan({ config: provenance, upstreamRoot, packageRoot });
+  assert.deepEqual(secondPlan.operations, []);
 });
 
 test('reports managed additions, updates, and removals without writing', async (t) => {

@@ -37,7 +37,7 @@ Add a deterministic, reviewable synchronization process that refreshes the selec
 
 ### Phase 2: Apply and package integration
 
-- [ ] Task 3: Implement safe sync application and provenance updates.
+- [x] Task 3: Implement safe sync application and provenance updates.
   - **Description:** Apply an approved sync plan, refresh selected skill trees, and update `UPSTREAM.json` only after the copy succeeds.
   - **Acceptance criteria:** Pi-specific files remain unchanged; partial failures do not update the pin; repeated syncs are idempotent; provenance records the applied commit.
   - **Verification:** Fixture integration tests, `npm run validate`, package tarball check.

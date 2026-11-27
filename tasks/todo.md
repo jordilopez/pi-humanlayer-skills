@@ -1,8 +1,10 @@
 # Task Checklist
 
-- [x] Task 1: Validate skill frontmatter and internal references.
-- [x] Task 2: Add package validation and clean-install smoke checks.
-- [x] Checkpoint: Validation foundation.
-- [x] Task 3: Complete invocation and refresh documentation.
-- [x] Task 4: Add a repeatable validation command.
-- [x] Checkpoint: Package readiness.
+- [x] Task 1: Define the sync manifest and protected paths.
+- [ ] Task 2: Implement sync planning and dry-run behavior.
+- [ ] Checkpoint: Sync core.
+- [ ] Task 3: Implement safe sync application and provenance updates.
+- [ ] Task 4: Add scheduled and manual GitHub Actions synchronization.
+- [ ] Checkpoint: Automated synchronization.
+- [ ] Task 5: Document sync operations and release policy.
+- [ ] Checkpoint: Complete.

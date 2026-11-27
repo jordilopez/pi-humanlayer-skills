@@ -1,62 +1,91 @@
-# Implementation Plan: HumanLayer Skills Pi Package
+# Implementation Plan: Upstream Synchronization
 
 ## Overview
-Complete the Pi package port of the pinned HumanLayer skills, with validation, clean-package checks, and refresh documentation.
+Add a deterministic, reviewable synchronization process that refreshes the selected HumanLayer skill trees from the pinned upstream repository and opens pull requests through GitHub Actions.
 
 ## Architecture decisions
-- Keep all seven upstream skills in one Pi package because they share provenance and are already exposed through one `pi.skills` root.
-- Preserve upstream skill trees under `skills/`; keep Pi metadata and validation in the repository root/tests.
-- Do not register standalone Claude Code agents as Pi agents unless Pi provides an explicit supported package mechanism.
-- Use small Node test contracts for package metadata, skill files, references, and package contents.
+- `UPSTREAM.json` remains the source of truth for repository, commit, and selected plugins.
+- The sync script updates only selected `plugins/*/skills/*` trees plus `UPSTREAM.json`; Pi metadata, tests, docs, and configuration are protected.
+- Synchronization is PR-based: scheduled and manual workflows may create a branch and pull request, but never push directly to the default branch.
+- The script supports dry-run mode and uses a temporary checkout so failed refreshes do not partially modify the working tree.
+- GitHub Actions owns orchestration and authentication; the sync logic remains locally testable without GitHub credentials.
 
 ## Task list
 
-### Phase 1: Validation foundations
+### Phase 1: Deterministic sync core
 
-- [x] Task 1: Validate skill frontmatter and internal references.
-  - Acceptance: every declared skill has valid frontmatter; relative Markdown references resolve; failures identify the skill/path.
-  - Verification: focused Node test, full `npm test`, `npm run typecheck`, `npm run lint`.
-  - Dependencies: none.
-  - Files: `tests/skill-validation.test.mjs`.
+- [x] Task 1: Define the sync manifest and protected paths.
+  - **Description:** Add a tested module that reads `UPSTREAM.json`, validates the selected plugin list, and exposes allowed source/destination mappings and protected paths.
+  - **Acceptance criteria:** Invalid repository/commit/plugin data fails clearly; only declared plugin skill trees are eligible; protected package files cannot be overwritten.
+  - **Verification:** Focused Node tests, `npm test`, `npm run typecheck`, `npm run lint`.
+  - **Dependencies:** None.
+  - **Files likely touched:** `scripts/sync-config.mjs`, `tests/sync-config.test.mjs`.
+  - **Estimated scope:** Small.
 
-- [x] Task 2: Add package validation and clean-install smoke checks.
-  - Acceptance: package manifest paths exist; `npm pack --dry-run` contains required package resources and excludes tests/fixtures.
-  - Verification: focused package test, `npm pack --dry-run`, full checks.
-  - Dependencies: Task 1.
-  - Files: `tests/package-validation.test.mjs`, `package.json` if scripts are needed.
+- [ ] Task 2: Implement sync planning and dry-run behavior.
+  - **Description:** Build a local sync planner that compares a temporary upstream checkout with the current port and reports create/update/delete operations without applying them in dry-run mode.
+  - **Acceptance criteria:** No-op upstream produces no changes; changed skill content is identified; changes outside allowed paths are rejected; dry-run performs no writes.
+  - **Verification:** Fixture-based focused tests, full test suite, typecheck, lint.
+  - **Dependencies:** Task 1.
+  - **Files likely touched:** `scripts/sync-upstream.mjs`, `tests/sync-upstream.test.mjs`, `test-fixtures/`.
+  - **Estimated scope:** Medium.
 
-### Checkpoint: Validation foundation
+### Checkpoint: Sync core
 
-- [x] All static validation and package checks pass.
+- [ ] Tests pass and dry-run is proven to be side-effect free.
+- [ ] A local fixture can represent an upstream update without network access.
 
-### Phase 2: User-facing completeness
+### Phase 2: Apply and package integration
 
-- [x] Task 3: Complete invocation and refresh documentation.
-  - Acceptance: README and PORTING document installation, all skills, invocation expectations, compatibility boundaries, pinned source, and refresh procedure.
-  - Verification: documentation contract test and full checks.
-  - Dependencies: Task 2.
-  - Files: `README.md`, `PORTING.md`, `tests/documentation.test.mjs`.
+- [ ] Task 3: Implement safe sync application and provenance updates.
+  - **Description:** Apply an approved sync plan, refresh selected skill trees, and update `UPSTREAM.json` only after the copy succeeds.
+  - **Acceptance criteria:** Pi-specific files remain unchanged; partial failures do not update the pin; repeated syncs are idempotent; provenance records the applied commit.
+  - **Verification:** Fixture integration tests, `npm run validate`, package tarball check.
+  - **Dependencies:** Task 2.
+  - **Files likely touched:** `scripts/sync-upstream.mjs`, `tests/sync-upstream.test.mjs`, `UPSTREAM.json` fixture handling.
+  - **Estimated scope:** Medium.
 
-- [x] Task 4: Add a repeatable validation command.
-  - Acceptance: one documented command runs tests, typecheck, lint, and package validation without network-dependent behavior.
-  - Verification: run the command from a clean working tree.
-  - Dependencies: Task 2, Task 3.
-  - Files: `package.json`, possibly `scripts/validate.mjs`, README.
+- [ ] Task 4: Add scheduled and manual GitHub Actions synchronization.
+  - **Description:** Add a workflow that runs the sync process on a schedule and on manual dispatch, validates the result, and opens a PR with least-privilege permissions.
+  - **Acceptance criteria:** Workflow uses pull requests rather than direct default-branch pushes; failures stop before PR creation; permissions and schedule are documented; manual dispatch supports a commit/ref input.
+  - **Verification:** YAML/static contract tests, actionlint if available, local script dry-run, `npm run validate`.
+  - **Dependencies:** Task 3.
+  - **Files likely touched:** `.github/workflows/sync-upstream.yml`, `tests/sync-workflow.test.mjs`, `README.md`, `PORTING.md`.
+  - **Estimated scope:** Medium.
 
-### Checkpoint: Package readiness
+### Checkpoint: Automated synchronization
 
-- [x] All acceptance criteria in `SPEC.md` are satisfied or explicitly documented as unsupported.
-- [x] Package tarball contents are correct.
-- [x] No unresolved references remain.
+- [ ] Sync workflow is reviewable, least-privilege, and PR-only.
+- [ ] Local validation passes without GitHub credentials.
+
+### Phase 3: Delivery documentation
+
+- [ ] Task 5: Document sync operations and release policy.
+  - **Description:** Document schedule, manual dispatch, dry-run behavior, failure handling, PR review expectations, and the distinction from Dependabot.
+  - **Acceptance criteria:** Maintainers can run or troubleshoot syncs from the docs; no documentation promises direct automatic updates.
+  - **Verification:** Documentation contract test and full validation.
+  - **Dependencies:** Task 4.
+  - **Files likely touched:** `README.md`, `PORTING.md`, `docs/DECISIONS.md`, `tests/documentation.test.mjs`.
+  - **Estimated scope:** Small.
+
+### Checkpoint: Complete
+
+- [ ] All synchronization acceptance criteria in `SPEC.md` are satisfied.
+- [ ] `npm run validate` passes.
+- [ ] No uncommitted implementation changes remain.
 
 ## Risks and mitigations
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Upstream references point outside a skill tree | Medium | Resolve only local relative references and report external URLs separately. |
-| Package tarball includes tests or planning artifacts | Medium | Use an explicit `files` allowlist and assert `npm pack --dry-run` output. |
-| Claude-specific invocation semantics differ in Pi | Medium | Keep compatibility notes explicit and avoid false command shims. |
+| Upstream layout changes | High | Validate plugin paths and fail before applying any changes. |
+| Sync overwrites Pi-specific files | High | Enforce an allowlist and test protected paths. |
+| Workflow creates noisy PRs | Medium | No-op detection, pinned commits, and one PR per upstream change. |
+| GitHub token permissions are excessive | High | Use least-privilege contents/pull-requests permissions and document them. |
+| Network-dependent tests become flaky | Medium | Use local fixtures for core tests; reserve network access for the workflow. |
 
-## Execution order
+## Open questions
 
-Tasks are sequential because each validation layer depends on the previous package contract. Each task must follow RED → GREEN → regression → typecheck/lint → commit.
+- Which default branch should the workflow target if the repository is created with `main` rather than `master`?
+- Should scheduled syncs track upstream `main`, or only a manually supplied upstream ref?
+- Should the workflow use `peter-evans/create-pull-request` or the GitHub CLI?

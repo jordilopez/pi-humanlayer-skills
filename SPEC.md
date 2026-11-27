@@ -9,7 +9,6 @@ The initial port includes these six skills/plugins:
 - `rpi`
 - `show-me`
 - `visual-pr`
-- `improve-claude-md`
 - `narrow-react-prop-types`
 - `build-iterated-agentic-loop`
 - `design-control-loop`
@@ -29,6 +28,7 @@ The upstream repository is currently organized as Claude Code plugins under `plu
 9. Make updates reviewable: upstream content should remain easy to diff against the source repository.
 10. Provide a scheduled GitHub Actions synchronization workflow that detects upstream changes, updates the pinned commit and copied skills, runs validation, and opens a pull request rather than pushing directly to the default branch.
 11. Keep `UPSTREAM.json` as the authoritative upstream repository, commit, and selected-plugin record used by the sync process.
+12. Explicitly exclude Claude-only skills that target `CLAUDE.md` semantics; the initial exclusion is `improve-claude-md`.
 
 ## Non-goals
 
@@ -56,3 +56,4 @@ The upstream repository is currently organized as Claude Code plugins under `plu
 - How Claude-specific agents map to Pi agents, if they are supported by the package target.
 - Whether compatibility shims are needed for commands such as `/rpi`.
 - The sync schedule and whether upstream updates should be grouped or opened as one PR per upstream change.
+- Whether a future Pi-native replacement for `improve-claude-md` should be developed under a different name.

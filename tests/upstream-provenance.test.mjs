@@ -13,7 +13,6 @@ test('pins the HumanLayer skills source', () => {
     'rpi',
     'show-me',
     'visual-pr',
-    'improve-claude-md',
     'narrow-react-prop-types',
     'build-iterated-agentic-loop',
     'design-control-loop',

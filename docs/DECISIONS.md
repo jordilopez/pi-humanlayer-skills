@@ -60,7 +60,17 @@
 
 **Consequences:** Upstream updates are automated but remain reviewable. Dependabot may still manage npm dependencies separately.
 
-## ADR-007: Keep planning files outside the published repository history
+## ADR-007: Exclude Claude-only instruction skills
+
+**Status:** Accepted
+
+**Decision:** Do not include `improve-claude-md` in the Pi package or upstream sync allowlist.
+
+**Context:** The skill targets `CLAUDE.md` and relies on Claude Code-specific `<important if>` semantics. Pi does not treat those tags as a native instruction mechanism.
+
+**Consequences:** The exclusion is intentional and documented so future syncs do not reintroduce the skill. A future Pi-native equivalent must use a new name and Pi instruction conventions.
+
+## ADR-008: Keep planning files outside the published repository history
 
 **Status:** Accepted
 

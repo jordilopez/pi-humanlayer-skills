@@ -15,4 +15,6 @@ test('documents installation, invocation, provenance, and refresh', async () => 
   assert.match(readme, /pull request/i);
   assert.match(porting, /contents: write/);
   assert.match(porting, /pull-requests: write/);
+  assert.match(porting, /improve-claude-md/);
+  assert.match(porting, /excluded|exclude/i);
 });

@@ -5,7 +5,7 @@ import { validateSkills } from '../scripts/validate-skills.mjs';
 test('validates all skill frontmatter and relative Markdown references', async () => {
   const result = await validateSkills(new URL('../skills/', import.meta.url));
   assert.deepEqual(result.errors, []);
-  assert.equal(result.skills.length, 7);
+  assert.equal(result.skills.length, 6);
 });
 
 test('reports broken relative Markdown references', async () => {

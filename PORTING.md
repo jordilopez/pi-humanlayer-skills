@@ -10,6 +10,10 @@ The upstream repository also contains standalone Claude Code `agents/` files. Pi
 
 Standalone agent behavior requires a future Pi-specific adapter or extension. This package intentionally does not pretend that Claude agent definitions are directly executable in Pi.
 
+## Explicit exclusions
+
+`improve-claude-md` is intentionally excluded from this Pi package. It edits `CLAUDE.md` using Claude Code-specific `<important if>` semantics, which Pi does not interpret as a native instruction mechanism. Do not re-add it during upstream synchronization. A future Pi-native replacement would need a different name and target Pi's `AGENTS.md` or project-instruction conventions.
+
 ## Invocation differences
 
 Claude Code slash commands and Pi skill invocation are not assumed to be identical. Use the skill through Pi's normal skill discovery and invocation flow rather than copying Claude Code marketplace commands verbatim.
